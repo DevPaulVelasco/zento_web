@@ -1,165 +1,169 @@
 import React, { useState, useEffect } from 'react';
-import logoLight from '../assets/logo-light-mode.png'; 
-import logoDark from '../assets/logo-dark-mode.png';
+import { Search, Menu, X, ArrowRight } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import logoDark from '../assets/logo-dark-mode.png'; 
 
-const Navbar = () => {
-  const [darkMode, setDarkMode] = useState(false);
-  const [isLoggingIn, setIsLoggingIn] = useState(false);
-  const [isOpen, setIsOpen] = useState(false);
+const Navbar = ({ onOpenAuth, onSearch }) => {
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(0);
 
   useEffect(() => {
-    if (darkMode) {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
-  }, [darkMode]);
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 20);
+      const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = (window.scrollY / totalHeight) * 100;
+      setScrollProgress(progress);
+    };
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
-  const handleLogin = () => {
-    setIsLoggingIn(true);
-    setTimeout(() => {
-      setIsLoggingIn(false);
-      setIsOpen(false);
-      alert("👍");
-    }, 1500);
+  const scrollToSection = (idName) => {
+    
+    const id = idName.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    const element = document.getElementById(id);
+    
+    if (element) {
+      const offset = 100; 
+      const bodyRect = document.body.getBoundingClientRect().top;
+      const elementRect = element.getBoundingClientRect().top;
+      const elementPosition = elementRect - bodyRect;
+      const offsetPosition = elementPosition - offset;
+
+      window.scrollTo({
+        top: offsetPosition,
+        behavior: 'smooth'
+      });
+      setMobileMenuOpen(false);
+    }
   };
 
-  const navLinks = ['Inicio', 'Servicios', 'Dashboard','Planes',  'Contacto'];
-
   return (
-    <nav className="w-full bg-white/80 dark:bg-darkbg/90 backdrop-blur-md shadow-sm fixed top-0 z-50 transition-colors duration-300 border-b border-gray-100 dark:border-gray-800">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16">
+    <nav className={`fixed top-0 w-full z-50 transition-all duration-500 ${
+      isScrolled 
+        ? 'py-3 bg-[#050505]/60 backdrop-blur-2xl border-b border-white/5 shadow-2xl' 
+        : 'py-8 bg-transparent'
+    }`}>
+      
+      <div 
+        className="absolute bottom-0 left-0 h-[1px] bg-gradient-to-r from-blue-500 to-emerald-400 transition-all duration-100"
+        style={{ width: `${scrollProgress}%` }}
+      />
+
+      <div className="max-w-7xl mx-auto px-6 flex items-center justify-between">
+        
+        
+        <div 
+          className="flex items-center gap-2 cursor-pointer group relative z-50" 
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+        >
+          <div className="absolute -inset-2 bg-blue-500/20 blur-xl rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+          <img src={logoDark} alt="Zento" className="h-8 w-auto relative z-10" />
+          <span className="text-xl font-black tracking-tighter text-white relative z-10">
+            ZENTO<span className="text-blue-500">.</span>
+          </span>
+        </div>
+
+        
+<div className="hidden lg:flex items-center gap-1 bg-white/5 border border-white/5 p-1 rounded-full backdrop-blur-md">
+  {['Beneficios', 'Rutas', 'Tecnologias', 'Opiniones'].map((item) => (
+    <button 
+      key={item}
+      onClick={() => scrollToSection(item)}
+      
+      className="px-5 py-2 text-[11px] font-black uppercase tracking-[0.2em] text-white hover:bg-white/10 rounded-full transition-all"
+    >
+      {item}
+    </button>
+  ))}
+</div>
+
+        
+        <div className="hidden md:flex items-center gap-6">
           
-          {/* LOGO */}
-          <div className="flex-shrink-0 flex items-center gap-2 cursor-pointer" onClick={() => window.scrollTo(0, 0)}>
-            <img src={logoLight} alt="Zento" className="h-8 w-auto block dark:hidden" />
-            <img src={logoDark} alt="Zento" className="h-8 w-auto hidden dark:block" />
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white tracking-tight">
-              Zento<span className="text-primary">.</span>
-            </h1>
-          </div>
-
-          {/* MENÚ DESKTOP */}
-          <div className="hidden md:flex items-center space-x-8">
-            {navLinks.map((item) => (
-              <a 
-                key={item}
-                href={`#${item.toLowerCase()}`} 
-                className="text-gray-600 dark:text-gray-300 hover:text-primary dark:hover:text-primary px-3 py-2 text-sm font-medium transition-colors"
-              >
-                {item}
-              </a>
-            ))}
-          </div>
-
-          {/* BOTONES DERECHA (Desktop) */}
-          <div className="hidden md:flex items-center gap-4">
-            {/* --- AQUÍ ESTÁ EL CAMBIO DE ICONOS --- */}
-            <button 
-              onClick={() => setDarkMode(!darkMode)}
-              className="p-2 rounded-full text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800 transition-all"
-              aria-label="Toggle Dark Mode"
-            >
-              {darkMode ? (
-                 // Icono Sol
-                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5 text-yellow-500">
-                   <path d="M12 2.25a.75.75 0 01.75.75v2.25a.75.75 0 01-1.5 0V3a.75.75 0 01.75-.75zM7.5 12a4.5 4.5 0 119 0 4.5 4.5 0 01-9 0zM18.894 6.166a.75.75 0 00-1.06-1.06l-1.591 1.59a.75.75 0 101.06 1.061l1.591-1.59zM21.75 12a.75.75 0 01-.75.75h-2.25a.75.75 0 010-1.5H21a.75.75 0 01.75.75zM17.834 18.894a.75.75 0 001.06-1.06l-1.59-1.591a.75.75 0 10-1.061 1.06l1.59 1.591zM12 18a.75.75 0 01.75.75V21a.75.75 0 01-1.5 0v-2.25A.75.75 0 0112 18zM7.758 17.303a.75.75 0 00-1.061-1.06l-1.591 1.59a.75.75 0 001.06 1.061l1.591-1.59zM6 12a.75.75 0 01-.75.75H3a.75.75 0 010-1.5h2.25A.75.75 0 016 12zM6.166 5.106a.75.75 0 001.06 1.06l1.59-1.591a.75.75 0 00-1.061-1.06l-1.59 1.591z" />
-                 </svg>
-              ) : (
-                 // Icono Luna 
-                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5 text-gray-700 dark:text-gray-200">
-                   <path fillRule="evenodd" d="M9.528 1.718a.75.75 0 01.162.819A8.97 8.97 0 009 6a9 9 0 009 9 8.97 8.97 0 003.463-.69.75.75 0 01.981.98 10.5 10.5 0 01-9.694 6.46c-5.799 0-10.5-4.701-10.5-10.5 0-4.368 2.667-8.112 6.46-9.694a.75.75 0 01.818.162z" clipRule="evenodd" />
-                 </svg>
-              )}
-            </button>
-
-            <button 
-              onClick={handleLogin}
-              disabled={isLoggingIn}
-              className="flex items-center gap-2 bg-primary text-white px-5 py-2 rounded-full font-medium hover:bg-blue-600 transition-all shadow-lg shadow-primary/30 hover:shadow-primary/50 disabled:opacity-70 disabled:cursor-wait"
-            >
-              {isLoggingIn ? (
-                <>
-                  <svg className="animate-spin h-4 w-4 text-white" xmlns="#" fill="none" viewBox="0 0 24 24">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                  </svg>
-                  <span>Entrando...</span>
-                </>
-              ) : (
-                'Acceder'
-              )}
-            </button>
-          </div>
-
-          {/* BOTÓN HAMBURGUESA (Móvil) */}
-          <div className="flex md:hidden items-center gap-4">
-            {/* Dark mode móvil con los nuevos iconos */}
-            <button 
-              onClick={() => setDarkMode(!darkMode)}
-              className="p-2 rounded-full text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800"
-            >
-              {darkMode ? (
-                 <svg xmlns="#" viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5 text-yellow-500"><path d="M12 2.25a.75.75 0 01.75.75v2.25a.75.75 0 01-1.5 0V3a.75.75 0 01.75-.75zM7.5 12a4.5 4.5 0 119 0 4.5 4.5 0 01-9 0zM18.894 6.166a.75.75 0 00-1.06-1.06l-1.591 1.59a.75.75 0 101.06 1.061l1.591-1.59zM21.75 12a.75.75 0 01-.75.75h-2.25a.75.75 0 010-1.5H21a.75.75 0 01.75.75zM17.834 18.894a.75.75 0 001.06-1.06l-1.59-1.591a.75.75 0 10-1.061 1.06l1.59 1.591zM12 18a.75.75 0 01.75.75V21a.75.75 0 01-1.5 0v-2.25A.75.75 0 0112 18zM7.758 17.303a.75.75 0 00-1.061-1.06l-1.591 1.59a.75.75 0 001.06 1.061l1.591-1.59zM6 12a.75.75 0 01-.75.75H3a.75.75 0 010-1.5h2.25A.75.75 0 016 12zM6.166 5.106a.75.75 0 001.06 1.06l1.59-1.591a.75.75 0 00-1.061-1.06l-1.59 1.591z" /></svg>
-              ) : (
-                 <svg xmlns="#" viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5 text-gray-700 dark:text-gray-200"><path fillRule="evenodd" d="M9.528 1.718a.75.75 0 01.162.819A8.97 8.97 0 009 6a9 9 0 009 9 8.97 8.97 0 003.463-.69.75.75 0 01.981.98 10.5 10.5 0 01-9.694 6.46c-5.799 0-10.5-4.701-10.5-10.5 0-4.368 2.667-8.112 6.46-9.694a.75.75 0 01.818.162z" clipRule="evenodd" /></svg>
-              )}
-            </button>
-
-            <button
-              onClick={() => setIsOpen(!isOpen)}
-              className="inline-flex items-center justify-center p-2 rounded-md text-gray-700 dark:text-gray-200 hover:text-primary focus:outline-none transition-colors"
-            >
-              <span className="sr-only">Abrir menú</span>
-              {isOpen ? (
-                <svg className="block h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              ) : (
-                <svg className="block h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16" />
-                </svg>
-              )}
-            </button>
-          </div>
-        </div>
+      <div className="relative group flex items-center">
+        
+        <Search className="absolute left-3 w-4 h-4 text-white/70 group-focus-within:text-blue-500 transition-colors" />
+  
+        <input 
+          type="text"
+          placeholder="Buscar curso..."
+          
+          className="bg-white/5 border border-white/10 rounded-xl pl-10 pr-4 py-2 text-sm text-white focus:outline-none focus:border-blue-500/50 focus:bg-white/10 transition-all w-40 lg:w-56 placeholder:text-white/40"
+          onChange={(e) => onSearch(e.target.value)}
+        />
       </div>
 
-      {/* MENÚ MÓVIL */}
-      <div className={`md:hidden transition-all duration-300 ease-in-out ${isOpen ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0 overflow-hidden'}`}>
-        <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3 bg-white dark:bg-darkbg border-t border-gray-100 dark:border-gray-800 shadow-xl">
-          {navLinks.map((item) => (
-            <a
-              key={item}
-              href={`#${item.toLowerCase()}`}
-              onClick={() => setIsOpen(false)}
-              className="text-gray-600 dark:text-gray-300 hover:text-primary dark:hover:text-primary block px-3 py-2 rounded-md text-base font-medium transition-colors"
-            >
-              {item}
-            </a>
-          ))}
-          <div className="pt-4 pb-2">
-            <button 
-              onClick={handleLogin}
-              disabled={isLoggingIn}
-              className="w-full flex items-center justify-center gap-2 bg-primary text-white px-5 py-3 rounded-lg font-medium hover:bg-blue-600 transition-all active:scale-95 disabled:opacity-70"
-            >
-               {isLoggingIn ? (
-                <>
-                  <svg className="animate-spin h-5 w-5 text-white" xmlns="#" fill="none" viewBox="0 0 24 24">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                  </svg>
-                  <span>Entrando...</span>
-                </>
-              ) : (
-                'Acceder a la plataforma'
-              )}
-            </button>
-          </div>
+          <button 
+            onClick={onOpenAuth}
+            className="group relative px-6 py-2.5 bg-blue-600 rounded-xl overflow-hidden font-black text-xs uppercase tracking-widest transition-all hover:bg-blue-500 active:scale-95"
+          >
+            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000" />
+            <span className="relative flex items-center gap-2">
+              Empezar <ArrowRight size={14} />
+            </span>
+          </button>
         </div>
+
+        
+        <button className="md:hidden text-white z-50" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
+          {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+        </button>
       </div>
+
+      <AnimatePresence>
+  {mobileMenuOpen && (
+    <motion.div 
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.2 }}
+      
+      className="fixed inset-0 bg-[#050505] z-[999] flex flex-col md:hidden w-screen h-screen"
+    >
+      
+      <div className="flex items-center justify-between px-6 py-8 border-b border-white/5">
+        <div className="flex items-center gap-2">
+          <img src={logoDark} alt="Zento" className="h-8 w-auto" />
+          <span className="text-xl font-black text-white">ZENTO.</span>
+        </div>
+        <button 
+          onClick={() => setMobileMenuOpen(false)} 
+          className="text-white p-2 hover:bg-white/5 rounded-full"
+        >
+          <X size={32} />
+        </button>
+      </div>
+
+      
+      <div className="flex flex-col items-center justify-center flex-1 gap-10 px-6">
+        {['Beneficios', 'Rutas', 'Tecnologias', 'Opiniones'].map((item, i) => (
+          <motion.button 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: i * 0.1 }}
+            key={item}
+            className="text-5xl font-black text-white hover:text-blue-500 uppercase tracking-tighter"
+            onClick={() => {
+              scrollToSection(item);
+              setMobileMenuOpen(false); 
+            }}
+          >
+            {item}
+          </motion.button>
+        ))}
+        
+        <button 
+          onClick={() => { setMobileMenuOpen(false); onOpenAuth(); }}
+          className="w-full max-w-xs py-5 bg-blue-600 text-white rounded-2xl font-black text-xl uppercase tracking-widest mt-4 shadow-2xl shadow-blue-600/30"
+        >
+          Empezar Ahora
+        </button>
+      </div>
+    </motion.div>
+  )}
+</AnimatePresence>
     </nav>
   );
 };

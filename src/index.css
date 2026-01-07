@@ -1,8 +1,29 @@
+/* src/index.css */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  color-scheme: dark; 
+}
+
+body {
+  margin: 0;
+  background-color: #050505; 
+  color: #f8fafc;
+}
+
+
 html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 5rem; 
+  scroll-padding-top: 100px;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+
+.scrollbar-hide {
+  -ms-overflow-style: none;  
+  scrollbar-width: none;  
 }
